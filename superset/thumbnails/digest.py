@@ -104,6 +104,10 @@ def get_dashboard_digest(dashboard: Dashboard) -> str | None:
             current_user=get_current_user(),
         )
     except ExecutorNotFoundError:
+        logger.debug(
+            "No thumbnail executor found for dashboard %s",
+            dashboard.id,
+        )
         return None
 
     if func := app.config["THUMBNAIL_DASHBOARD_DIGEST_FUNC"]:
@@ -130,6 +134,10 @@ def get_chart_digest(chart: Slice) -> str | None:
             current_user=get_current_user(),
         )
     except ExecutorNotFoundError:
+        logger.debug(
+            "No thumbnail executor found for chart %s",
+            chart.id,
+        )
         return None
 
     if func := app.config["THUMBNAIL_CHART_DIGEST_FUNC"]:

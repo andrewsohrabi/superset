@@ -615,12 +615,12 @@ class WebDriverSelenium(WebDriverProxy):
         # and catch-all exceptions
         try:
             retry_call(self._driver.close, max_tries=tries)
-        except Exception:  # pylint: disable=broad-except  # noqa: S110
-            pass
+        except Exception:  # pylint: disable=broad-except
+            logger.debug("Failed to close WebDriver window", exc_info=True)
         try:
             self._driver.quit()
-        except Exception:  # pylint: disable=broad-except  # noqa: S110
-            pass
+        except Exception:  # pylint: disable=broad-except
+            logger.debug("Failed to quit WebDriver", exc_info=True)
         self._driver = None
 
     @staticmethod

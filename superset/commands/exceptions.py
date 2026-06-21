@@ -142,6 +142,19 @@ class QueryNotFoundValidationError(ValidationError):
         super().__init__([_("Query does not exist")], field_name="datasource_id")
 
 
+class DatabaseNotFoundValidationError(ValidationError):
+    """
+    Marshmallow validation error for database does not exist
+    """
+
+    def __init__(self) -> None:
+        super().__init__([_("Database does not exist")], field_name="database")
+
+
+class DeleteFailedReportsExistError(DeleteFailedError):
+    message = _("There are associated alerts or reports")
+
+
 class TagNotFoundValidationError(ValidationError):
     def __init__(self, message: str) -> None:
         super().__init__(message, field_name="tags")

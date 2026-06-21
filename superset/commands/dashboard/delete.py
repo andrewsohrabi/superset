@@ -18,8 +18,6 @@ import logging
 from functools import partial
 from typing import Optional
 
-from flask_babel import lazy_gettext as _
-
 from superset import security_manager
 from superset.commands.base import BaseCommand
 from superset.commands.dashboard.exceptions import (
@@ -29,6 +27,7 @@ from superset.commands.dashboard.exceptions import (
     DashboardForbiddenError,
     DashboardNotFoundError,
 )
+from superset.commands.utils import validate_no_associated_reports
 from superset.daos.dashboard import DashboardDAO, EmbeddedDashboardDAO
 from superset.daos.report import ReportScheduleDAO
 from superset.exceptions import SupersetSecurityException
@@ -71,14 +70,10 @@ class DeleteDashboardCommand(BaseCommand):
         if not self._models or len(self._models) != len(self._model_ids):
             raise DashboardNotFoundError()
         # Check there are no associated ReportSchedules
-        if reports := ReportScheduleDAO.find_by_dashboard_ids(self._model_ids):
-            report_names = [report.name for report in reports]
-            raise DashboardDeleteFailedReportsExistError(
-                _(
-                    "There are associated alerts or reports: %(report_names)s",
-                    report_names=",".join(report_names),
-                )
-            )
+        validate_no_associated_reports(
+            ReportScheduleDAO.find_by_dashboard_ids(self._model_ids),
+            DashboardDeleteFailedReportsExistError,
+        )
         # Check ownership
         for model in self._models:
             try:

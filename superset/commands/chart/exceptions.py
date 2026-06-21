@@ -21,6 +21,7 @@ from superset.commands.exceptions import (
     CommandException,
     CommandInvalidError,
     CreateFailedError,
+    DatabaseNotFoundValidationError as DatabaseNotFoundValidationError,
     DeleteFailedError,
     ForbiddenError,
     ImportFailedError,
@@ -71,15 +72,6 @@ class TimeDeltaAmbiguousError(ValidationError):
             ),
             field_name="time_range",
         )
-
-
-class DatabaseNotFoundValidationError(ValidationError):
-    """
-    Marshmallow validation error for database does not exist
-    """
-
-    def __init__(self) -> None:
-        super().__init__(_("Database does not exist"), field_name="database")
 
 
 class DashboardsNotFoundValidationError(ValidationError):

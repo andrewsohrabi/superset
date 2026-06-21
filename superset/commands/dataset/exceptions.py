@@ -21,9 +21,11 @@ from superset.commands.exceptions import (
     CommandException,
     CommandInvalidError,
     CreateFailedError,
+    DatabaseNotFoundValidationError as DatabaseNotFoundValidationError,
     DeleteFailedError,
     ForbiddenError,
     ImportFailedError,
+    OwnersNotFoundValidationError as OwnersNotFoundValidationError,
     UpdateFailedError,
 )
 from superset.sql.parse import Table
@@ -43,15 +45,6 @@ class MultiCatalogDisabledValidationError(ValidationError):
             [_("Only the default catalog is supported for this connection")],
             field_name="catalog",
         )
-
-
-class DatabaseNotFoundValidationError(ValidationError):
-    """
-    Marshmallow validation error for database does not exist
-    """
-
-    def __init__(self) -> None:
-        super().__init__([_("Database does not exist")], field_name="database")
 
 
 class DatasetExistsValidationError(ValidationError):
@@ -139,11 +132,6 @@ class TableNotFoundValidationError(ValidationError):
             ],
             field_name="table",
         )
-
-
-class OwnersNotFoundValidationError(ValidationError):
-    def __init__(self) -> None:
-        super().__init__([_("Owners are invalid")], field_name="owners")
 
 
 class DatasetDataAccessIsNotAllowed(ValidationError):  # noqa: N818

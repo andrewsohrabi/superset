@@ -21,10 +21,13 @@ from typing import Any, Optional, TYPE_CHECKING
 
 from flask import current_app, g
 from flask_appbuilder.security.sqla.models import Role, User
+from flask_babel import lazy_gettext as _
 
 from superset import security_manager
 from superset.commands.exceptions import (
     DatasourceNotFoundValidationError,
+    DeleteFailedError,
+    DeleteFailedReportsExistError,
     OwnersNotFoundValidationError,
     RolesNotFoundValidationError,
     TagForbiddenError,
@@ -33,6 +36,7 @@ from superset.commands.exceptions import (
 from superset.daos.datasource import DatasourceDAO
 from superset.daos.exceptions import DatasourceNotFound
 from superset.daos.tag import TagDAO
+from superset.reports.models import ReportSchedule
 from superset.tags.models import ObjectType, Tag, TagType
 from superset.utils import json
 from superset.utils.core import DatasourceType, get_user_id
@@ -188,6 +192,35 @@ def update_tags(
         tags_to_add = TagDAO.find_by_ids(tag_ids_to_add)
         TagDAO.create_custom_tagged_objects(
             object_type, object_id, [tag.name for tag in tags_to_add]
+        )
+
+
+def validate_no_associated_reports(
+    reports: list[ReportSchedule],
+    error_cls: type[DeleteFailedError] = DeleteFailedReportsExistError,
+) -> None:
+    """
+    Raise *error_cls* when *reports* is non-empty.
+
+    Several delete commands (chart, dashboard, database) must verify that no
+    ``ReportSchedule`` rows reference the object being deleted.  The check
+    and the error message are identical in every case, so this helper
+    centralises the logic.
+
+    :param reports: list of associated report schedules (may be empty)
+    :param error_cls: exception class to raise – defaults to the shared
+        ``DeleteFailedReportsExistError`` but callers can pass a
+        domain-specific subclass when needed
+    :raises DeleteFailedReportsExistError: (or *error_cls*) if *reports* is
+        non-empty
+    """
+    if reports:
+        report_names = [report.name for report in reports]
+        raise error_cls(
+            _(
+                "There are associated alerts or reports: %(report_names)s",
+                report_names=",".join(report_names),
+            )
         )
 
 
